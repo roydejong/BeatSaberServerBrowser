@@ -80,7 +80,7 @@ namespace ServerBrowser.UI.Components
         {
             StopAllCoroutines();
             
-            if (_canvasGroup is not null)
+            if (_canvasGroup != null)
                 _canvasGroup.alpha = 0f;
 
             transform.position = BasePos;
@@ -108,7 +108,7 @@ namespace ServerBrowser.UI.Components
         
         public void PresentNotificationImmediate(NotificationData notification)
         {
-            if (_levelBar is null || _canvasGroup is null)
+            if (_levelBar == null || _canvasGroup == null)
                 return;
 
             if (_isPresenting && _lastNotification is not null && _lastNotification.Equals(notification))
@@ -171,7 +171,7 @@ namespace ServerBrowser.UI.Components
         #region Animation/Coroutines
         private IEnumerator AnimateIn(bool autoDismiss = true)
         {
-            if (_canvasGroup is null)
+            if (_canvasGroup == null)
                 yield break;
 
             var runTime = 0f;
@@ -203,7 +203,7 @@ namespace ServerBrowser.UI.Components
         
         private IEnumerator AnimateOut()
         {
-            if (_canvasGroup is null)
+            if (_canvasGroup == null)
                 yield break;
 
             var runTime = 0f;
