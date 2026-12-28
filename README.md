@@ -88,7 +88,7 @@ Example `development.json` (replace both addresses with the ones for your server
 - Files load in filename order. Invalid files and later duplicate names are skipped and logged. A new selection is saved when the status check succeeds and the multiplayer mode menu opens. If it fails, press OK to return to the picker with the previous selection intact. A missing selection falls back to Official Servers on startup.
 - Custom tiles report live availability. Scheduled maintenance lists the local time window. Active maintenance shows the expected end time and the game displays the server message in its error dialog.
 - Opening the picker refreshes the display metadata from each status endpoint. The local name stays stable for selection and the reported name appears beside it when different. Changed values are saved as `statusName`, `description` and `imageUrl` in the same file. The picker reads both `image_url` and `imageUrl` from status responses.
-- Downloaded icons are cached as PNG or JPEG files under `MasterServers\Icons`. Older .img icons are renamed on first use according to their contents. Unreachable servers retain their saved details. A server without artwork gets the v2 placeholder.
+- Downloaded icons are cached as PNG or JPEG files under `MasterServers\Icons`. Unreachable servers retain their saved details. A server without artwork gets the v2 placeholder.
 - The master server picker works independently of the BSSB lobby directory and requires no v2 backend.
 
 ## Custom Songs

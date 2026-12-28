@@ -118,7 +118,7 @@ namespace ServerBrowser.Core
         }
 
         private static readonly byte[] PngSignature = { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
-        private static readonly string[] Extensions = { ".png", ".jpg", ".img" };
+        private static readonly string[] Extensions = { ".png", ".jpg" };
 
         private static string? ImageExtension(byte[] bytes)
         {
@@ -139,18 +139,7 @@ namespace ServerBrowser.Core
                     var file = new FileInfo(path);
                     if (!file.Exists || file.Length > Client.MaxResponseContentBufferSize) continue;
                     var bytes = File.ReadAllBytes(path);
-                    var format = ImageExtension(bytes);
-                    if (format == null) continue;
-                    if (extension == ".img" && !File.Exists(stem + format))
-                    {
-                        // Migration is optional. A read-only cache still works offline.
-                        try { File.Move(path, stem + format); }
-                        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-                        {
-                            _warn($"Cannot rename cached server icon: {ex.Message}");
-                        }
-                    }
-                    return bytes;
+                    if (ImageExtension(bytes) != null) return bytes;
                 }
                 return null;
             }
