@@ -14,7 +14,8 @@ namespace ServerBrowser.Core
         public string Name { get; set; } = "";
         public string GraphUrl { get; set; } = "";
         public string StatusUrl { get; set; } = "";
-        public int MaxPlayers { get; set; } = 5;
+        internal const int DefaultMaxPlayers = 8;
+        public int MaxPlayers { get; set; } = DefaultMaxPlayers;
         public bool UseSsl { get; set; } = true;
         [JsonIgnore] internal string SourcePath { get; private set; } = "";
         [JsonIgnore] internal string Source { get; private set; } = "";

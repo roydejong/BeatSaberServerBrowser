@@ -80,7 +80,7 @@ Example `development.json` (replace both addresses with the ones for your server
 ```
 
 - Use a unique name and absolute HTTP or HTTPS addresses. Only add servers you trust. The status address is independent of the graph address.
-- `maxPlayers` defaults to 5 and accepts 2–254. `useSsl` defaults to true and controls the gameplay transport.
+- `maxPlayers` defaults to 8 and accepts 2–254. `useSsl` defaults to true and controls the gameplay transport.
 - Each file may instead contain an individual BeatTogether entry with `ServerName`, `ApiUrl`, `StatusUri`, `MaxPartySize` and `DisableSsl`.
 - If the folder does not exist on launch, ServerBrowser imports the entries and selection from `UserData\BeatTogether.json` once. The original file stays intact. With no entries to import, ServerBrowser creates `01-BeatTogether.json` using the public server settings. An existing folder is left alone, so deleting this file removes the entry.
 - Files load in filename order. Invalid files and later duplicate names are skipped and logged. A new selection is saved when the status check succeeds and the multiplayer mode menu opens. If it fails, press OK to return to the picker with the previous selection intact. A missing selection falls back to Official Servers on startup.

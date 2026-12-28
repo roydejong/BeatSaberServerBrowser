@@ -110,7 +110,7 @@ namespace ServerBrowser.UI
             
             // If we are announcing the game, change form data to make the game "Public" on the master server
             // BT may use this in the future to announce from the server side
-            // We can not set this for Official Servers as it forces the player limit to 5
+            // Official servers enforce their own player limit when discoverable.
             __result.netDiscoverable = !_bssbClient.UsingOfficialMaster;
         }
 

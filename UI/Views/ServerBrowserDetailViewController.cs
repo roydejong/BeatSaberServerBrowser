@@ -229,7 +229,7 @@ namespace ServerBrowser.UI.Views
 
             // Player count
             var playerCount = serverDetail.PlayerCount;
-            var playerLimit = serverDetail.PlayerLimit ?? 5;
+            var playerLimit = serverDetail.PlayerLimit ?? MasterServer.DefaultMaxPlayers;
 
             if (_playerCountText != null)
             {
