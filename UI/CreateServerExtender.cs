@@ -10,6 +10,7 @@ namespace ServerBrowser.UI
     // ReSharper disable once ClassNeverInstantiated.Global
     public class CreateServerExtender : IInitializable, IAffinity
     {
+        [Inject] private readonly BssbDataCollector _dataCollector = null!;
         [Inject] private readonly PluginConfig _config = null!;
         [Inject] private readonly ServerBrowserClient _bssbClient = null!;
         [Inject] private readonly CreateServerViewController _viewController = null!;
@@ -101,6 +102,7 @@ namespace ServerBrowser.UI
         [SuppressMessage("ReSharper", "InconsistentNaming")]
         private void HandleFormCompletion(ref CreateServerFormData __result)
         {
+            _dataCollector.PrepareParty(announceCreatedParty: _config.AnnounceParty);
             if (!_config.AnnounceParty)
                 // Announce disabled; do not modify
                 return;

@@ -17,6 +17,7 @@ namespace ServerBrowser.UI
     // ReSharper disable once ClassNeverInstantiated.Global
     public class ModeSelectionIntegrator : IInitializable, IDisposable, IAffinity
     {
+        [Inject] private readonly BssbDataCollector _dataCollector = null!;
         [Inject] private readonly SiraLog _log = null!;
         [Inject] private readonly MainFlowCoordinator _mainFlowCoordinator = null!;
         [Inject] private readonly MultiplayerModeSelectionFlowCoordinator _flowCoordinator = null!;
@@ -94,6 +95,7 @@ namespace ServerBrowser.UI
             "HandleMultiplayerLobbyControllerDidFinish")]
         private bool HandleMenuButtonPress(MultiplayerModeSelectionViewController.MenuButton menuButton)
         {
+            _dataCollector.PrepareParty();
             if (menuButton == MultiplayerModeSelectionViewController.MenuButton.GameBrowser)
             {
                 LaunchServerBrowser();
@@ -114,6 +116,7 @@ namespace ServerBrowser.UI
         private bool HandlePresentConnectionErrorDialog(
             MultiplayerLobbyConnectionController.LobbyConnectionType connectionType, ConnectionFailedReason reason)
         {
+            _dataCollector.PrepareParty();
             _multiplayerLobbyConnectionController.LeaveLobby();
             _joiningLobbyViewController.HideLoading();
 
@@ -189,6 +192,7 @@ namespace ServerBrowser.UI
 
             // MultiplayerCore network patching
             SetMasterServerOverride(server);
+            _dataCollector.PrepareParty(listing: server);
 
             // Set up lobby destination via deeplink
             if (server.IsDirectConnect)
