@@ -59,33 +59,7 @@ If you're the party leader or lobby owner, you can control these settings from t
 
 **If you share your game on the Server Browser, anyone will be able to join! Your server code will be publicly visible on the site (https://bssb.app) as well.**
 
-## Custom Songs
-Want to play Custom Songs in Beat Saber Multiplayer? Here's what you'll need:
-
-- **A modded copy of Beat Saber 1.22+**
-- **[MultiplayerCore](https://github.com/Goobwabber/MultiplayerCore):** This mod makes multiplayer modding possible, and makes custom songs work.
-- **[BeatTogether]()**: BeatTogether provides multiplayer servers that allow modded content to work.
-
-The Server Browser mod isn't required for custom songs, but it's here to help you find multiplayer lobbies.
-
-The [MultiplayerExtensions](https://github.com/Goobwabber/MultiplayerExtensions) mod adds additional multiplayer features and is recommended but not required anymore.
-
-Here's some important things you should know:
-- Official servers do **NOT** allow Custom Songs at all; it doesn't matter what mods you have.
-- The BeatTogether mod will let you choose which master server to play on. Make sure you choose BeatTogether or another modded master server if you want to play custom songs!
-
-If you need more help, you can ask in the [BeatTogether Discord](https://discord.com/invite/gezGrFG4tz) (#help).
-
-## Cross-play
-Beat Saber has enabled cross-play for all platforms on official servers. Unofficial servers like BeatTogether always allow cross play. You'll encounter both Steam and Oculus players when you play.
-
-Please note that different versions of Beat Saber may not be compatible. Make sure everyone is on the same game version for the best experience.
-
-## Reporting issues
-If you have any issues with the Server Browser mod itself, please report them via GitHub:
-
-[https://github.com/roydejong/BeatSaberServerBrowser/issues](https://github.com/roydejong/BeatSaberServerBrowser/issues)
-## Master server selection (classic, Steam 1.47.0)
+## Master server selection
 
 New installs include the public BeatTogether server and select it by default. You do not need the BeatTogether mod. Official Servers remains available in the picker.
 
@@ -114,3 +88,29 @@ Example `development.json` (replace both addresses with the ones for your server
 - Opening the picker refreshes the display metadata from each status endpoint. The local name stays stable for selection and the reported name appears beside it when different. Changed values are saved as `statusName`, `description` and `imageUrl` in the same file. The picker reads both `image_url` and `imageUrl` from status responses.
 - Downloaded icons are cached as PNG or JPEG files under `MasterServers\Icons`. Older .img icons are renamed on first use according to their contents. Unreachable servers retain their saved details. A server without artwork gets the v2 placeholder.
 - The master server picker works independently of the BSSB lobby directory and requires no v2 backend.
+
+## Custom Songs
+Want to play Custom Songs in Beat Saber Multiplayer? Here's what you'll need:
+
+- **A modded copy of Beat Saber 1.22+**
+- **[MultiplayerCore](https://github.com/Goobwabber/MultiplayerCore):** This mod makes multiplayer modding possible, and makes custom songs work.
+
+The Server Browser mod isn't required for custom songs, but it's here to help you find multiplayer lobbies.
+
+The [MultiplayerExtensions](https://github.com/Goobwabber/MultiplayerExtensions) mod adds additional multiplayer features and is recommended but not required anymore.
+
+Here's some important things you should know:
+- Official servers do **NOT** allow Custom Songs at all; it doesn't matter what mods you have.
+- The BeatTogether mod will let you choose which master server to play on. Make sure you choose BeatTogether or another modded master server if you want to play custom songs!
+
+If you need more help, you can ask in the [BeatTogether Discord](https://discord.com/invite/gezGrFG4tz) (#help).
+
+## Cross-play
+Beat Saber has enabled cross-play for all platforms on official servers. Unofficial servers like BeatTogether always allow cross play. You'll encounter both Steam and Oculus players when you play.
+
+Please note that different versions of Beat Saber may not be compatible. Make sure everyone is on the same game version for the best experience.
+
+## Reporting issues
+If you have any issues with the Server Browser mod itself, please report them via GitHub:
+
+[https://github.com/roydejong/BeatSaberServerBrowser/issues](https://github.com/roydejong/BeatSaberServerBrowser/issues)
