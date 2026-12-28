@@ -43,7 +43,7 @@ namespace ServerBrowser.Models
             }
         }
 
-        public static BssbServerPlayer FromConnectedPlayer(IConnectedPlayer player)
+        public static BssbServerPlayer FromConnectedPlayer(IBeatSaberConnectedPlayer player)
         {
             // Multiple avatar systems are supported; it looks like Meta avatars will be a thing in the future...
             // For the website we're only really interested in "BeatAvatars".

@@ -9,7 +9,7 @@ namespace ServerBrowser.Core
     public class BssbSessionNotifier : IInitializable
     {
         [Inject] private readonly PluginConfig _config = null!;
-        [Inject] private readonly IMultiplayerSessionManager _sessionManager = null!;
+        [Inject] private readonly IBeatSaberMultiplayerSessionManager _sessionManager = null!;
         [Inject] private readonly BssbFloatingAlert _floatingAlert = null!;
 
         private bool _isConnected = false;

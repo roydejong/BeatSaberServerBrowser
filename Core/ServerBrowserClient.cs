@@ -1,6 +1,5 @@
 using System;
-using System.Threading;
-using System.Threading.Tasks;
+using MultiplayerCore.Patchers;
 using IPA.Utilities;
 using ServerBrowser.Utils;
 using SiraUtil.Logging;
@@ -17,14 +16,15 @@ namespace ServerBrowser.Core
     {
         [Inject] private readonly SiraLog _log = null!;
         [Inject] private readonly PluginConfig _config = null!;
-        [Inject] private readonly IPlatformUserModel _platformUserModel = null!;
+        [Inject] private readonly OculusStudios.Platform.Core.IPlatform _platform = null!;
+        [Inject] private readonly NetworkConfigPatcher _patcher = null!;
         [Inject] private readonly INetworkConfig _networkConfig = null!;
         [Inject] private readonly BssbDataCollector _dataCollector = null!;
 
         public void Initialize()
         {
             LoadModdedStatus();
-            _ = LoadPlatformUserInfo();
+            LoadPlatformUserInfo();
         }
 
         #region Game Version
@@ -61,7 +61,7 @@ namespace ServerBrowser.Core
 
         #region Master Server
 
-        public string MasterGraphUrl => _networkConfig.graphUrl;  
+        public string MasterGraphUrl => _networkConfig.graphApiBaseUrl;
 
         public string MasterGraphHostname
         {
@@ -79,11 +79,11 @@ namespace ServerBrowser.Core
             }
         }
 
-        public bool UsingOfficialMaster => MasterGraphHostname.EndsWith(".oculus.com");
+        public bool UsingOfficialMaster => !_patcher.IsOverridingApi;
 
         public bool UsingBeatTogetherMaster => MasterGraphHostname.EndsWith(".beattogether.systems");
 
-        public string MasterStatusUrl => _networkConfig.multiplayerStatusUrl;
+        public string MasterStatusUrl => _patcher.MasterServerStatusUrl ?? MasterGraphUrl.TrimEnd('/') + "/beat_saber_multiplayer_status";
 
         #endregion
 
@@ -105,18 +105,19 @@ namespace ServerBrowser.Core
         public UserInfo.Platform? Platform => PlatformUserInfo?.platform;
         public string PlatformKey => Platform?.ToString() ?? "unknown";
 
-        private async Task LoadPlatformUserInfo(CancellationToken ctx = default)
+        private void LoadPlatformUserInfo()
         {
             try
             {
-                PlatformUserInfo = await _platformUserModel.GetUserInfo(ctx);
-
-                if (PlatformUserInfo == null)
+                var platform = _platform.key switch
                 {
-                    _log.Warn("Failed to load platform user info!");
-                    return;
-                }
-
+                    "steam" => UserInfo.Platform.Steam,
+                    "oculus" or "oculus-mock" => UserInfo.Platform.Oculus,
+                    "mock" => UserInfo.Platform.Test,
+                    _ => throw new NotSupportedException($"Unsupported platform: {_platform.key}")
+                };
+                var user = _platform.user;
+                PlatformUserInfo = new UserInfo(platform, user.userId.ToString(), user.displayName);
                 _log.Debug($"Loaded platform user info (platform={PlatformUserInfo.platform}, " +
                            $"userName={PlatformUserInfo.userName}, platformUserId={PlatformUserInfo.platformUserId})");
 

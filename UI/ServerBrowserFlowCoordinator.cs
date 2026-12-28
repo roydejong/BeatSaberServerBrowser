@@ -20,7 +20,7 @@ namespace ServerBrowser.UI
         [Inject] private readonly CoverArtLoader _coverArtLoader = null!;
         [Inject] private readonly BssbFloatingAlert _floatingAlert = null!;
 
-        protected override void DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling)
+        public override void DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling)
         {
             _mainViewController.RefreshStartedEvent += HandleRefreshStartedEvent;
             _mainViewController.CreateServerClickedEvent += HandleCreateServerClicked;
@@ -49,7 +49,7 @@ namespace ServerBrowser.UI
             _floatingAlert.DismissAllImmediate();
         }
 
-        protected override void DidDeactivate(bool removedFromHierarchy, bool screenSystemDisabling)
+        public override void DidDeactivate(bool removedFromHierarchy, bool screenSystemDisabling)
         {
             _mainViewController.RefreshStartedEvent -= HandleRefreshStartedEvent;
             _mainViewController.CreateServerClickedEvent -= HandleCreateServerClicked;
@@ -64,7 +64,7 @@ namespace ServerBrowser.UI
             _floatingAlert.DismissPinned();
         }
 
-        protected override void BackButtonWasPressed(ViewController topViewController)
+        public override void BackButtonWasPressed(ViewController topViewController)
         {
             ReturnToModeSelection();
         }

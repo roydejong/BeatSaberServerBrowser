@@ -85,3 +85,32 @@ Please note that different versions of Beat Saber may not be compatible. Make su
 If you have any issues with the Server Browser mod itself, please report them via GitHub:
 
 [https://github.com/roydejong/BeatSaberServerBrowser/issues](https://github.com/roydejong/BeatSaberServerBrowser/issues)
+## Master server selection (classic, Steam 1.47.0)
+
+New installs include the public BeatTogether server and select it by default. You do not need the BeatTogether mod. Official Servers remains available in the picker.
+
+Open Online and press the current server name above the menu. Scroll to a server, highlight its tile and press **Select server** to switch. Official Servers is always available. ServerBrowser replaces BeatTogether's selector while both mods are active.
+
+Drop one JSON object per file into `UserData\ServerBrowser\MasterServers\` under the game directory. Reopen the picker to see changes. To apply an edited endpoint, select the entry again.
+
+Example `development.json` (replace both addresses with the ones for your server)
+
+```json
+{
+  "name": "Development",
+  "graphUrl": "https://multiplayer.example.org",
+  "statusUrl": "https://multiplayer.example.org/status",
+  "maxPlayers": 10,
+  "useSsl": true
+}
+```
+
+- Use a unique name and absolute HTTP or HTTPS addresses. Only add servers you trust. The status address is independent of the graph address.
+- `maxPlayers` defaults to 5 and accepts 2–254. `useSsl` defaults to true and controls the gameplay transport.
+- Each file may instead contain an individual BeatTogether entry with `ServerName`, `ApiUrl`, `StatusUri`, `MaxPartySize` and `DisableSsl`.
+- If the folder does not exist on launch, ServerBrowser imports the entries and selection from `UserData\BeatTogether.json` once. The original file stays intact. With no entries to import, ServerBrowser creates `01-BeatTogether.json` using the public server settings. An existing folder is left alone, so deleting this file removes the entry.
+- Files load in filename order. Invalid files and later duplicate names are skipped and logged. A new selection is saved when the status check succeeds and the multiplayer mode menu opens. If it fails, press OK to return to the picker with the previous selection intact. A missing selection falls back to Official Servers on startup.
+- Custom tiles report live availability. Scheduled maintenance lists the local time window. Active maintenance shows the expected end time and the game displays the server message in its error dialog.
+- Opening the picker refreshes the display metadata from each status endpoint. The local name stays stable for selection and the reported name appears beside it when different. Changed values are saved as `statusName`, `description` and `imageUrl` in the same file. The picker reads both `image_url` and `imageUrl` from status responses.
+- Downloaded icons are cached as PNG or JPEG files under `MasterServers\Icons`. Older .img icons are renamed on first use according to their contents. Unreachable servers retain their saved details. A server without artwork gets the v2 placeholder.
+- The master server picker works independently of the BSSB lobby directory and requires no v2 backend.

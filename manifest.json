@@ -1,4 +1,4 @@
-﻿{
+{
   "$schema": "https://raw.githubusercontent.com/bsmg/BSIPA-MetadataFileSchema/master/Schema.json",
   "id": "ServerBrowser",
   "name": "ServerBrowser",
@@ -8,7 +8,8 @@
     "#![ServerBrowser.description.md]",
     "Adds a Server Browser to the Online menu, making it easy to share and join multiplayer games."
   ],
-  "gameVersion": "1.40.4",
+  "gameVersion": "1.47.0",
+  "loadAfter": ["BeatTogether"],
   "dependsOn": {
     "BSIPA": "^4.3.5",
     "SongCore": "^3.15.3",

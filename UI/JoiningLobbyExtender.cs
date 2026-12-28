@@ -2,6 +2,8 @@ using BGLib.Polyglot;
 using SiraUtil.Affinity;
 using SiraUtil.Logging;
 using Zenject;
+using SessionManagerBase = MultiplayerSessionManager<NetworkMessageType, BeatSaberConnectedPlayerManager,
+    IBeatSaberConnectedPlayer, BeatSaberConnectedPlayer, BeatSaberPlayerIdentityPacketData>;
 
 namespace ServerBrowser.UI
 {
@@ -54,7 +56,7 @@ namespace ServerBrowser.UI
         }
 
         [AffinityPrefix]
-        [AffinityPatch(typeof(MultiplayerSessionManager), "UpdateConnectionState")]
+        [AffinityPatch(typeof(SessionManagerBase), "UpdateConnectionState")]
         private void HandleUpdateSessionConnectionState(UpdateConnectionStateReason updateReason)
         {
             if (!_weAreHandling)

@@ -17,7 +17,7 @@ namespace ServerBrowser.Core
     public class BssbDataCollector : IInitializable, IDisposable, IAffinity
     {
         [Inject] private readonly SiraLog _log = null!;
-        [Inject] private readonly IMultiplayerSessionManager _multiplayerSession = null!;
+        [Inject] private readonly IBeatSaberMultiplayerSessionManager _multiplayerSession = null!;
         [Inject] private readonly ServerBrowserClient _serverBrowserClient = null!;
         [Inject] private readonly MpPlayerManager _mpPlayerManager = null!;
 
@@ -98,7 +98,7 @@ namespace ServerBrowser.Core
             SessionEnded?.Invoke(this, EventArgs.Empty);
         }
 
-        private void HandlePlayerConnected(IConnectedPlayer player)
+        private void HandlePlayerConnected(IBeatSaberConnectedPlayer player)
         {
             if (ContainsPlayer(player.userId))
                 return;
@@ -239,7 +239,7 @@ namespace ServerBrowser.Core
             var beatmapLevel = __instance._beatmapLevelsModel.GetBeatmapLevel(levelId)!;
             
             var beatmapDifficulty = gameplaySetupData.beatmapKey.difficulty;
-            var beatmapCharacteristic = gameplaySetupData.beatmapKey.beatmapCharacteristic;
+            var beatmapCharacteristic = gameplaySetupData.beatmapKey.characteristic;
             var gameplayModifiers = gameplaySetupData.gameplayModifiers;
             
             _log.Info($"Starting multiplayer level (" +
@@ -253,7 +253,7 @@ namespace ServerBrowser.Core
                       $")");
 
             Current.Level = BssbServerLevel.FromLevelStartData(beatmapLevel, beatmapDifficulty, gameplayModifiers,
-                beatmapCharacteristic.serializedName);
+                beatmapCharacteristic.SerializedName());
 
             if (Current.Level.Difficulty.HasValue && Current.LobbyDifficulty != BssbDifficulty.All)
                 Current.LobbyDifficulty = Current.Level.Difficulty.Value.ToBssbDifficulty();
@@ -326,7 +326,7 @@ namespace ServerBrowser.Core
         }
 
         [AffinityPostfix]
-        [AffinityPatch(typeof(MultiplayerLevelScenesTransitionSetupDataSO), "Finish")]
+        [AffinityPatch(typeof(MultiplayerLevelScenesTransitionSetupData), "Finish")]
         private void HandleMultiplayerLevelFinish(MultiplayerResultsData resultsData)
         {
             LastResults = resultsData;

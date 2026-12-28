@@ -4,6 +4,7 @@ using ServerBrowser.UI.Components;
 using ServerBrowser.UI.Lobby;
 using ServerBrowser.UI.Utils;
 using ServerBrowser.UI.Views;
+using ServerBrowser.UI.Toolkit;
 using Zenject;
 
 namespace ServerBrowser.Installers
@@ -17,6 +18,18 @@ namespace ServerBrowser.Installers
             Container.BindInterfacesAndSelfTo<BssbBrowser>().AsSingle();
             Container.BindInterfacesAndSelfTo<BssbMenuDataCollector>().AsSingle();
             
+            // Leave BeatTogether's registry and other integrations intact.
+            var selector = IPA.Loader.PluginManager.GetPluginFromId("BeatTogether")?.Assembly
+                .GetType("BeatTogether.UI.ServerSelectionController");
+            if (selector != null && Container.HasBinding(selector))
+            {
+                Container.UnbindInterfacesTo(selector);
+                Container.Unbind(selector);
+            }
+            Container.Bind<MaterialAccessor>().AsSingle();
+            Container.Bind<LayoutBuilder>().AsTransient();
+            Container.Bind<MasterServerSelectViewController>().FromNewComponentAsViewController().AsSingle();
+            Container.BindInterfacesAndSelfTo<MasterServerSelector>().AsSingle();
             // UI Core
             Container.BindInterfacesAndSelfTo<ModeSelectionIntegrator>().AsSingle();
             Container.BindInterfacesAndSelfTo<CreateServerExtender>().AsSingle();
