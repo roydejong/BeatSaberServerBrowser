@@ -57,6 +57,8 @@ When creating a server, you'll see the option to add it to the Server Browser. Y
 
 If you're the party leader or lobby owner, you can control these settings from the Gameplay Modifiers panel as well. This is located on the left side of the lobby.
 
+If you joined a listing through **Server Browser** and become party leader, the mod continues that listing under its existing name. If you joined by code, you can turn on the listing manually once you become leader. The saved Create Server setting applies only when creating a room.
+
 **If you share your game on the Server Browser, anyone will be able to join! Your server code will be publicly visible on the site (https://bssb.app) as well.**
 
 ## Master server selection

@@ -21,6 +21,18 @@ namespace ServerBrowser.Core
         [Inject] private readonly ServerBrowserClient _serverBrowserClient = null!;
         [Inject] private readonly MpPlayerManager _mpPlayerManager = null!;
 
+        // The create-form preference is not permission to publish a room joined by code.
+        private BssbServer? _browserJoin;
+        private bool _announceCreatedParty;
+        internal bool AnnounceThisParty { get; set; }
+        internal bool JoinedBrowserListing { get; private set; }
+
+        internal void PrepareParty(bool announceCreatedParty = false, BssbServer? listing = null)
+        {
+            _browserJoin = listing;
+            _announceCreatedParty = announceCreatedParty;
+        }
+
         public bool SessionActive { get; private set; }
         public BssbServerDetail Current { get; private set; } = new();
         public MultiplayerResultsData? LastResults { get; private set; } = null;
@@ -58,7 +70,17 @@ namespace ServerBrowser.Core
 
             SessionActive = true;
 
-            if (IsPartyLeader)
+            var listing = _browserJoin;
+            JoinedBrowserListing = listing != null && !listing.IsDirectConnect && !Current.IsQuickPlay
+                && !string.IsNullOrEmpty(listing.ServerCode) && listing.ServerCode == Current.ServerCode
+                && !string.IsNullOrEmpty(listing.MasterGraphUrl)
+                && listing.MasterGraphUrl?.TrimEnd('/') == Current.MasterGraphUrl?.TrimEnd('/');
+            AnnounceThisParty = _announceCreatedParty || JoinedBrowserListing;
+            PrepareParty();
+
+            if (JoinedBrowserListing && !string.IsNullOrWhiteSpace(listing?.Name))
+                Current.Name = listing!.Name;
+            else if (IsPartyLeader)
                 Current.Name = _serverBrowserClient.PreferredServerName;
 
             HandlePlayerConnected(_multiplayerSession.connectionOwner);
@@ -96,6 +118,9 @@ namespace ServerBrowser.Core
             SessionActive = false;
 
             SessionEnded?.Invoke(this, EventArgs.Empty);
+            AnnounceThisParty = false;
+            JoinedBrowserListing = false;
+            PrepareParty();
         }
 
         private void HandlePlayerConnected(IBeatSaberConnectedPlayer player)
@@ -176,7 +201,7 @@ namespace ServerBrowser.Core
         public bool ContainsPlayer(string userId) => Current.Players.Any(p => p.UserId == userId);
 
         public bool IsPartyLeader =>
-            _multiplayerSession.localPlayer.userId == Current.ManagerId;
+            !string.IsNullOrEmpty(Current.ManagerId) && _multiplayerSession.localPlayer.userId == Current.ManagerId;
 
         [AffinityPostfix]
         [AffinityPatch(typeof(GameLiftConnectionManager), "HandleConnectToServerSuccess")]
