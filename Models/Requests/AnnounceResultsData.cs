@@ -54,12 +54,12 @@ namespace ServerBrowser.Models.Requests
                     var innerResults = outerResults.levelCompletionResults;
                     if (innerResults != null)
                     {
-                        item.MultipliedScore = innerResults.multipliedScore;
-                        item.ModifiedScore = innerResults.modifiedScore;
+                        item.MultipliedScore = innerResults.score.multiplied;
+                        item.ModifiedScore = innerResults.score.modified;
                         item.Rank = (int)innerResults.rank;
                         item.GoodCuts = innerResults.goodCutsCount;
                         item.BadCuts = innerResults.badCutsCount;
-                        item.MissCount = innerResults.missedCount;
+                        item.MissCount = innerResults.missedCutsCount;
                         item.FullCombo = innerResults.fullCombo;
                         item.MaxCombo = innerResults.maxCombo;
                     }

@@ -25,6 +25,7 @@ namespace ServerBrowser.Core
 
         private bool _sessionEstablished;
         private bool _dirtyFlag;
+        private float? _handoffRefresh;
         private bool _havePendingRequest;
         private float? _lastAnnounceTime;
         private AnnounceResponse? _lastSuccessResponse;
@@ -125,7 +126,7 @@ namespace ServerBrowser.Core
             if (Data.IsQuickPlay)
                 return _config.AnnounceQuickPlay; // Quick Play: All players should announce, if not disabled
 
-            return _config.AnnounceParty && _dataCollector.IsPartyLeader;
+            return _dataCollector.AnnounceThisParty && _dataCollector.IsPartyLeader;
         }
 
         private bool GetShouldAnnounceResults()
@@ -179,6 +180,13 @@ namespace ServerBrowser.Core
             if (_havePendingRequest)
                 // Currently awaiting (un)announce request, do nothing
                 return;
+
+            // The outgoing leader's unannounce may arrive after the new announcement.
+            if (_handoffRefresh.HasValue && Time.realtimeSinceStartup >= _handoffRefresh.Value)
+            {
+                _handoffRefresh = null;
+                _dirtyFlag = true;
+            }
 
             if (_dirtyFlag)
             {
@@ -398,12 +406,22 @@ namespace ServerBrowser.Core
                 // We never announce until session is fully established
                 return;
 
+            if (State == AnnouncerState.Announcing && !Data.IsQuickPlay && !_dataCollector.IsPartyLeader)
+            {
+                _handoffRefresh = null;
+                _dataCollector.AnnounceThisParty = false;
+                State = AnnouncerState.Unannouncing;
+                return;
+            }
+
             if (State != AnnouncerState.Announcing)
             {
                 // We are NOT already announcing; we can start now if allowed (e.g. after host migration)
                 if (!GetShouldAnnounce())
                     return;
                 
+                if (_dataCollector.JoinedBrowserListing)
+                    _handoffRefresh = Time.realtimeSinceStartup + 5f;
                 _log.Info("Starting announcing (late/host migration)");
                 State = AnnouncerState.Announcing;
             }
@@ -414,6 +432,7 @@ namespace ServerBrowser.Core
         private void HandleDataSessionEnded(object sender, EventArgs e)
         {
             _sessionEstablished = false;
+            _handoffRefresh = null;
 
             if (HaveAnnounceSuccess)
             {

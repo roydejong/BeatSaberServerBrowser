@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -61,7 +61,16 @@
     <Reference Include="BeatSaber.BeatAvatarSDK">
       <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\BeatSaber.BeatAvatarSDK.dll</HintPath>
     </Reference>
-    <Reference Include="BeatSaber.ViewSystem">
+    <Reference Include="UnityEngine.TextRenderingModule">
+      <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\UnityEngine.TextRenderingModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="VRUI"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\VRUI.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="netstandard"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\netstandard.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="BeatSaber.Multiplayer.Core"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\BeatSaber.Multiplayer.Core.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="MenuLightPreset"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\MenuLightPreset.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="OculusStudios.Platform.Core"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\OculusStudios.Platform.Core.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="BeatSaber.ViewSystem" Publicize="true">
       <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\BeatSaber.ViewSystem.dll</HintPath>
     </Reference>
     <Reference Include="BGLib.Polyglot">
@@ -214,7 +223,7 @@
       <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\UnityEngine.ImageConversionModule.dll</HintPath>
       <SpecificVersion>False</SpecificVersion>
     </Reference>
-    <Reference Include="UnityEngine.UI, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+    <Reference Publicize="true" Include="UnityEngine.UI, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <Private>False</Private>
       <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\UnityEngine.UI.dll</HintPath>
       <SpecificVersion>False</SpecificVersion>
@@ -261,6 +270,15 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Core\ServerPresentation.cs" />
+    <Compile Include="Core\MasterServer.cs" />
+    <Compile Include="Core\BeatTogetherServers.cs" />
+    <Compile Include="UI\Toolkit\**\*.cs" />
+    <Compile Include="Util\*.cs" />
+    <Compile Include="UI\Views\MasterServerSelectViewController.cs" />
+    <EmbeddedResource Include="Assets\Sprites\OfficialServerIcon.png" />
+    <EmbeddedResource Include="Assets\Sprites\PlaceholderSabers.png" />
+    <Compile Include="UI\MasterServerSelector.cs" />
     <Compile Include="Assets\Sprites.cs" />
     <Compile Include="Core\BssbApiClient.cs" />
     <Compile Include="Core\BssbBrowser.cs" />

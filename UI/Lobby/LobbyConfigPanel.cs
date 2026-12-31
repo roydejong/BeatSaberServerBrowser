@@ -68,14 +68,16 @@ namespace ServerBrowser.UI.Lobby
         [UIValue("lobbyAnnounceToggle")]
         public bool LobbyAnnounceToggleValue
         {
-            get => IsQuickPlay ? Plugin.Config.AnnounceQuickPlay : Plugin.Config.AnnounceParty;
+            get => IsQuickPlay ? Plugin.Config.AnnounceQuickPlay : IsPartyLeader && _dataCollector.AnnounceThisParty;
 
             set
             {
                 if (IsQuickPlay)
                     Plugin.Config.AnnounceQuickPlay = value;
+                else if (IsPartyLeader)
+                    _dataCollector.AnnounceThisParty = value;
                 else
-                    Plugin.Config.AnnounceParty = value;
+                    return;
 
                 NotifyPropertyChanged();
                 Refresh();
@@ -116,7 +118,8 @@ namespace ServerBrowser.UI.Lobby
         [UIValue("nameValue")]
         public string NameValue
         {
-            get => _serverBrowserClient.PreferredServerName;
+            get => IsPartyLeader && !string.IsNullOrEmpty(SessionInfo?.Name)
+                ? SessionInfo!.Name! : _serverBrowserClient.PreferredServerName;
 
             set
             {
@@ -148,7 +151,7 @@ namespace ServerBrowser.UI.Lobby
 
         private BssbServerDetail? SessionInfo => _dataCollector.Current;
         public bool SessionIsActive => _dataCollector.SessionActive && SessionInfo is not null;
-        private bool IsPartyLeader => SessionInfo?.LocalPlayer?.IsPartyLeader ?? false;
+        private bool IsPartyLeader => SessionIsActive && _dataCollector.IsPartyLeader;
         private bool IsQuickPlay => SessionInfo?.IsQuickPlay ?? false;
 
         public void Refresh()
@@ -180,7 +183,8 @@ namespace ServerBrowser.UI.Lobby
 
             if (!IsQuickPlay && !IsPartyLeader)
             {
-                _labelStatus.text = "You are not the party leader";
+                _labelStatus.text = string.IsNullOrEmpty(SessionInfo?.ManagerId)
+                    ? "Waiting for party leader..." : "You are not the party leader";
                 _labelStatus.color = BssbColorScheme.MutedGray;
 
                 _toggleAnnounce.Interactable = false;

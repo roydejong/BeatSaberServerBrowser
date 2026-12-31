@@ -17,9 +17,21 @@ namespace ServerBrowser.Core
     public class BssbDataCollector : IInitializable, IDisposable, IAffinity
     {
         [Inject] private readonly SiraLog _log = null!;
-        [Inject] private readonly IMultiplayerSessionManager _multiplayerSession = null!;
+        [Inject] private readonly IBeatSaberMultiplayerSessionManager _multiplayerSession = null!;
         [Inject] private readonly ServerBrowserClient _serverBrowserClient = null!;
         [Inject] private readonly MpPlayerManager _mpPlayerManager = null!;
+
+        // The create-form preference is not permission to publish a room joined by code.
+        private BssbServer? _browserJoin;
+        private bool _announceCreatedParty;
+        internal bool AnnounceThisParty { get; set; }
+        internal bool JoinedBrowserListing { get; private set; }
+
+        internal void PrepareParty(bool announceCreatedParty = false, BssbServer? listing = null)
+        {
+            _browserJoin = listing;
+            _announceCreatedParty = announceCreatedParty;
+        }
 
         public bool SessionActive { get; private set; }
         public BssbServerDetail Current { get; private set; } = new();
@@ -58,7 +70,17 @@ namespace ServerBrowser.Core
 
             SessionActive = true;
 
-            if (IsPartyLeader)
+            var listing = _browserJoin;
+            JoinedBrowserListing = listing != null && !listing.IsDirectConnect && !Current.IsQuickPlay
+                && !string.IsNullOrEmpty(listing.ServerCode) && listing.ServerCode == Current.ServerCode
+                && !string.IsNullOrEmpty(listing.MasterGraphUrl)
+                && listing.MasterGraphUrl?.TrimEnd('/') == Current.MasterGraphUrl?.TrimEnd('/');
+            AnnounceThisParty = _announceCreatedParty || JoinedBrowserListing;
+            PrepareParty();
+
+            if (JoinedBrowserListing && !string.IsNullOrWhiteSpace(listing?.Name))
+                Current.Name = listing!.Name;
+            else if (IsPartyLeader)
                 Current.Name = _serverBrowserClient.PreferredServerName;
 
             HandlePlayerConnected(_multiplayerSession.connectionOwner);
@@ -96,9 +118,12 @@ namespace ServerBrowser.Core
             SessionActive = false;
 
             SessionEnded?.Invoke(this, EventArgs.Empty);
+            AnnounceThisParty = false;
+            JoinedBrowserListing = false;
+            PrepareParty();
         }
 
-        private void HandlePlayerConnected(IConnectedPlayer player)
+        private void HandlePlayerConnected(IBeatSaberConnectedPlayer player)
         {
             if (ContainsPlayer(player.userId))
                 return;
@@ -176,7 +201,7 @@ namespace ServerBrowser.Core
         public bool ContainsPlayer(string userId) => Current.Players.Any(p => p.UserId == userId);
 
         public bool IsPartyLeader =>
-            _multiplayerSession.localPlayer.userId == Current.ManagerId;
+            !string.IsNullOrEmpty(Current.ManagerId) && _multiplayerSession.localPlayer.userId == Current.ManagerId;
 
         [AffinityPostfix]
         [AffinityPatch(typeof(GameLiftConnectionManager), "HandleConnectToServerSuccess")]
@@ -239,7 +264,7 @@ namespace ServerBrowser.Core
             var beatmapLevel = __instance._beatmapLevelsModel.GetBeatmapLevel(levelId)!;
             
             var beatmapDifficulty = gameplaySetupData.beatmapKey.difficulty;
-            var beatmapCharacteristic = gameplaySetupData.beatmapKey.beatmapCharacteristic;
+            var beatmapCharacteristic = gameplaySetupData.beatmapKey.characteristic;
             var gameplayModifiers = gameplaySetupData.gameplayModifiers;
             
             _log.Info($"Starting multiplayer level (" +
@@ -253,7 +278,7 @@ namespace ServerBrowser.Core
                       $")");
 
             Current.Level = BssbServerLevel.FromLevelStartData(beatmapLevel, beatmapDifficulty, gameplayModifiers,
-                beatmapCharacteristic.serializedName);
+                beatmapCharacteristic.SerializedName());
 
             if (Current.Level.Difficulty.HasValue && Current.LobbyDifficulty != BssbDifficulty.All)
                 Current.LobbyDifficulty = Current.Level.Difficulty.Value.ToBssbDifficulty();
@@ -326,7 +351,7 @@ namespace ServerBrowser.Core
         }
 
         [AffinityPostfix]
-        [AffinityPatch(typeof(MultiplayerLevelScenesTransitionSetupDataSO), "Finish")]
+        [AffinityPatch(typeof(MultiplayerLevelScenesTransitionSetupData), "Finish")]
         private void HandleMultiplayerLevelFinish(MultiplayerResultsData resultsData)
         {
             LastResults = resultsData;

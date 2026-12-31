@@ -57,14 +57,45 @@ When creating a server, you'll see the option to add it to the Server Browser. Y
 
 If you're the party leader or lobby owner, you can control these settings from the Gameplay Modifiers panel as well. This is located on the left side of the lobby.
 
+If you joined a listing through **Server Browser** and become party leader, the mod continues that listing under its existing name. If you joined by code, you can turn on the listing manually once you become leader. The saved Create Server setting applies only when creating a room.
+
 **If you share your game on the Server Browser, anyone will be able to join! Your server code will be publicly visible on the site (https://bssb.app) as well.**
+
+## Master server selection
+
+New installs include the public BeatTogether server and select it by default. You do not need the BeatTogether mod. Official Servers remains available in the picker.
+
+Open Online and press the current server name above the menu. Scroll to a server, highlight its tile and press **Select server** to switch. Official Servers is always available. ServerBrowser replaces BeatTogether's selector while both mods are active.
+
+Drop one JSON object per file into `UserData\ServerBrowser\MasterServers\` under the game directory. Reopen the picker to see changes. To apply an edited endpoint, select the entry again.
+
+Example `development.json` (replace both addresses with the ones for your server)
+
+```json
+{
+  "name": "Development",
+  "graphUrl": "https://multiplayer.example.org",
+  "statusUrl": "https://multiplayer.example.org/status",
+  "maxPlayers": 10,
+  "useSsl": true
+}
+```
+
+- Use a unique name and absolute HTTP or HTTPS addresses. Only add servers you trust. The status address is independent of the graph address.
+- `maxPlayers` defaults to 8 and accepts 2–254. `useSsl` defaults to true and controls the gameplay transport.
+- Each file may instead contain an individual BeatTogether entry with `ServerName`, `ApiUrl`, `StatusUri`, `MaxPartySize` and `DisableSsl`.
+- If the folder does not exist on launch, ServerBrowser imports the entries and selection from `UserData\BeatTogether.json` once. The original file stays intact. With no entries to import, ServerBrowser creates `01-BeatTogether.json` using the public server settings. An existing folder is left alone, so deleting this file removes the entry.
+- Files load in filename order. Invalid files and later duplicate names are skipped and logged. A new selection is saved when the status check succeeds and the multiplayer mode menu opens. If it fails, press OK to return to the picker with the previous selection intact. A missing selection falls back to Official Servers on startup.
+- Custom tiles report live availability. Scheduled maintenance lists the local time window. Active maintenance shows the expected end time and the game displays the server message in its error dialog.
+- Opening the picker refreshes the display metadata from each status endpoint. The local name stays stable for selection and the reported name appears beside it when different. Changed values are saved as `statusName`, `description` and `imageUrl` in the same file. The picker reads both `image_url` and `imageUrl` from status responses.
+- Downloaded icons are cached as PNG or JPEG files under `MasterServers\Icons`. Unreachable servers retain their saved details. A server without artwork gets the v2 placeholder.
+- The master server picker works independently of the BSSB lobby directory and requires no v2 backend.
 
 ## Custom Songs
 Want to play Custom Songs in Beat Saber Multiplayer? Here's what you'll need:
 
 - **A modded copy of Beat Saber 1.22+**
 - **[MultiplayerCore](https://github.com/Goobwabber/MultiplayerCore):** This mod makes multiplayer modding possible, and makes custom songs work.
-- **[BeatTogether]()**: BeatTogether provides multiplayer servers that allow modded content to work.
 
 The Server Browser mod isn't required for custom songs, but it's here to help you find multiplayer lobbies.
 

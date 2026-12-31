@@ -6,10 +6,10 @@ using Zenject;
 namespace ServerBrowser.Core
 {
     // ReSharper disable once ClassNeverInstantiated.Global
-    public class BssbSessionNotifier : IInitializable
+    public class BssbSessionNotifier : IInitializable, IDisposable
     {
         [Inject] private readonly PluginConfig _config = null!;
-        [Inject] private readonly IMultiplayerSessionManager _sessionManager = null!;
+        [Inject] private readonly IBeatSaberMultiplayerSessionManager _sessionManager = null!;
         [Inject] private readonly BssbFloatingAlert _floatingAlert = null!;
 
         private bool _isConnected = false;
@@ -26,25 +26,36 @@ namespace ServerBrowser.Core
             _sessionManager.playerDisconnectedEvent += HandlePlayerDisconnected;
         }
 
+        public void Dispose()
+        {
+            _sessionManager.connectedEvent -= HandleSessionConnected;
+            _sessionManager.disconnectedEvent -= HandleSessionDisconnected;
+            _sessionManager.playerConnectedEvent -= HandlePlayerConnected;
+            _sessionManager.playerDisconnectedEvent -= HandlePlayerDisconnected;
+        }
+
         private void HandleSessionConnected()
         {
             _isConnected = true;
             _connectedSince = DateTime.Now;
             
-            _floatingAlert.DismissAllImmediate();
+            if (_floatingAlert != null)
+                _floatingAlert.DismissAllImmediate();
         }
 
         private void HandleSessionDisconnected(DisconnectedReason reason)
         {
             _isConnected = false;
             _connectedSince = null;
+            // Unity can destroy the alert before the session manager disconnects.
             
-            _floatingAlert.DismissAllImmediate();
+            if (_floatingAlert != null)
+                _floatingAlert.DismissAllImmediate();
         }
 
         private void HandlePlayerConnected(IConnectedPlayer player)
         {
-            if (!_config.EnableJoinNotifications)
+            if (!_config.EnableJoinNotifications || _floatingAlert == null)
                 return;
             
             if (!_isConnected || TimeSinceConnected.TotalSeconds <= 3)
@@ -62,7 +73,7 @@ namespace ServerBrowser.Core
 
         private void HandlePlayerDisconnected(IConnectedPlayer player)
         {
-            if (!_config.EnableJoinNotifications)
+            if (!_config.EnableJoinNotifications || _floatingAlert == null)
                 return;
             
             if (!_isConnected)

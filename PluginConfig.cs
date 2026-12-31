@@ -5,6 +5,8 @@ namespace ServerBrowser
     // ReSharper disable once ClassNeverInstantiated.Global
     public class PluginConfig
     {
+        public virtual string SelectedMasterServer { get; set; } = Core.BeatTogetherServers.DefaultName;
+
         /// <summary>
         /// The base URL for the BSSB API.
         /// </summary>
