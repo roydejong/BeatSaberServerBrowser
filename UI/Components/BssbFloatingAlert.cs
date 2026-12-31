@@ -57,6 +57,15 @@ namespace ServerBrowser.UI.Components
             StopPresentingImmediate();
         }
 
+        private void OnDisable()
+        {
+            if (!_isPresenting || _lastNotification?.Pinned == true)
+                return;
+
+            StopPresentingImmediate();
+            _log.Debug("Cleared transient notification on disable");
+        }
+
         public void Update()
         {
             // If we are not presenting a notification, and have a pending one, do so now
